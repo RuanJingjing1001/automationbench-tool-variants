@@ -14,6 +14,29 @@ Learn more at [zapier.com/benchmarks](https://zapier.com/benchmarks) or run it o
 
 [第一阶段数据集](datasets/phase_one/README.md)已收录 50 条完整成功且通过两次重放的工作流：AutomationBench 30 条、AppWorld 20 条，分为 10 条开发集与 40 条正式评测集。有效业务调用按 11–15、16–25、26–40 分层，数量分别为 20、20、10。目录提供完整载荷、来源与验收记录、采集/重放脚本和固定划分；AppWorld 载荷按官方要求加密发布。这是固定工作流基础数据，模型版本选择与目标优化实验另行运行。
 
+### Provider drift 与 Skill 知识边界可行性环境
+
+[`automationbench/provider_drift`](automationbench/provider_drift)在上述固定工作流上实现了可审计的 provider 分配环境，用于检验：把会变化的 provider 经验写进 Skill，是否会在可靠性或延迟排序变化时产生负迁移。系统不是用动作名伪造成功路径；`--live-replay` 会在新的 AutomationBench `WorldState` 上执行选中的调用，并用任务原始 scorer 验收。
+
+环境明确区分两种证据：`counterfactual` 只验证分配、故障、恢复、费用与时延核算，不声称重新完成业务任务；`live_replay` 才报告原评分器分数。所有 provider 参数均标为受控实验变量，不冒充真实服务测量。只有执行前超时允许重试；执行后状态不明的错误立即停止。安全约束基于可观察的 HTTP 方法风险级别，无法推断的数据敏感性不会被悄悄补标签。
+
+```sh
+uv sync --dev
+uv run python -m automationbench.scripts.provider_drift_eval \
+  --split dev --seeds 11 23 47 \
+  --scenarios stable-v1 reliability-drift-v1 latency-drift-v1 \
+  --preferences balanced-v1 cost-v1 latency-v1 recovery-v1 security-v1 \
+  --output-dir artifacts/provider-drift-dev
+
+# 真实业务状态回放；开发集 6 条工作流，使用原评分器
+uv run python -m automationbench.scripts.provider_drift_eval \
+  --split dev --seeds 11 --scenarios stable-v1 reliability-drift-v1 latency-drift-v1 \
+  --preferences balanced-v1 --live-replay \
+  --output-dir artifacts/provider-drift-live
+```
+
+正式 `test` 划分默认锁住，必须在协议冻结后显式传入 `--allow-test`。完整设计、字段语义和当前验证边界见[可行性阶段说明](docs/provider-drift-feasibility.md)。
+
 ### 原有端到端工具变体实验
 
 基于 Zapier AutomationBench `4a8e106`。选择 `--toolset variants` 时，按配置为各业务动作生成独立可调用的版本，比如 `salesforce_find_records_economy` 和 `salesforce_find_records_fast`。各版复用原参数和业务函数，原任务断言照常评分。`--toolset limited_zapier` 可运行单版本对照。
