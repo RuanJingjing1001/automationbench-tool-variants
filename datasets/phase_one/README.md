@@ -96,9 +96,9 @@ PYTHONHASHSEED=0 .venv-phase1-aw/bin/python datasets/phase_one/collect_appworld.
 
 ## 使用范围
 
-这次交付包含基础工作流和重放验证，**尚未运行模型的 cost/speed/stability 版本选择实验**，没有把模拟费用、模拟延迟或错误率写成实测数据。`manage.py replay` 在 `economy/fast/reliable` 标签之间循环分派，用于检查业务执行语义；标签本身不注入费用、延迟和故障。现有仓库的 `multi-objective` 包装针对 Zapier 动作，本数据集包含 REST 调用和 AppWorld API，不能直接把其标签当成既有 Zapier 变体的端到端实验结果。
+基础工作流发布本身**没有运行模型的 cost/speed/stability 版本选择实验**，也没有把模拟费用、模拟延迟或错误率写成实测数据。`manage.py replay` 在 `economy/fast/reliable` 标签之间循环分派，仅检查业务执行语义；标签本身不注入费用、延迟和故障。后续新增的 [`automationbench.provider_drift`](../../automationbench/provider_drift) 已在 AutomationBench 工作流上实现独立的受控 scenario、故障恢复、Skill/history 对照与原评分器 live replay；它的输出明确标为 controlled simulation，不能解释为真实 provider 测量。AppWorld 的 live executor 尚未接入该模块。
 
-下一步在这些固定调用上定义明确的版本 profile、预算/时限约束与重试规则，再让模型输出每步的版本；独立记录模型选择开销和环境执行开销。可先用 10 条开发集调试，冻结设计后使用 40 条正式评测集。工作流参数、参考解、验收断言和参考返回值是否展示给版本选择器，应由实验协议明确规定；验收断言和答案不要自动拼入模型输入。
+模型版本选择仍须作为下一层实验运行。当前环境已经定义 profile、偏好、约束、重试规则与逐步日志；模型层应只输出每步版本，并独立记录模型选择开销和环境执行开销。先在开发集冻结输出解析和失败规则，再显式解锁正式评测集。验收断言、参考返回值、真实故障率和 future fault tape 不得展示给选择器。
 
 这些结果只支持已经存在成功工作流条件下的版本分配研究，不能推断完整原始任务集的端到端成功率。AppWorld 有多个同模板实例，虽已按组划分，50 条也不能解释成 50 个独立工作流模板。
 

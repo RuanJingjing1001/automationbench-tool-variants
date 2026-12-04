@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "evidence_scope": "controlled_simulation",
+  "split": "dev",
+  "workflow_count": 6,
+  "task_ids": [
+    "finance.airtable_expense_approval",
+    "hr.candidate_pipeline_report",
+    "marketing.analyst_briefing",
+    "operations.canva_asset_management",
+    "sales.add_contact_to_campaign",
+    "support.freshdesk_journey_mapping"
+  ],
+  "calibration_split": "dev",
+  "calibration_task_ids": [
+    "finance.airtable_expense_approval",
+    "hr.candidate_pipeline_report",
+    "marketing.analyst_briefing",
+    "operations.canva_asset_management",
+    "sales.add_contact_to_campaign",
+    "support.freshdesk_journey_mapping"
+  ],
+  "seeds": [
+    11
+  ],
+  "calibration_seeds": [
+    1000000011
+  ],
+  "scenario_ids": [
+    "stable-v1",
+    "reliability-drift-v1",
+    "latency-drift-v1"
+  ],
+  "preference_ids": [
+    "balanced-v1"
+  ],
+  "policies": [
+    "frozen-provider-skill-v1",
+    "separated-online-v1",
+    "static-economy-v1",
+    "static-fast-v1",
+    "static-reliable-v1"
+  ],
+  "execution_mode": "live_replay",
+  "test_split_explicitly_unlocked": false,
+  "config_sha256": "65e2d0321f2cbd3a878fb9ef4e5dbf6462b3796a0af6dd001192650e3317594b"
+}
